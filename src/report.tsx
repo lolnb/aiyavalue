@@ -1,8 +1,8 @@
 import { Divider, H1, H2, Link, Row, Select, Stack, Table, Text, useHostTheme, useState } from "./components";
 
 const sources = {
-  coverage: "https://lolnb.github.io/aiya2026/#store-coverage-title",
-  features: "https://lolnb.github.io/aiya2026/#features",
+  coverage: "https://aiya2026.democc.com/#store-coverage-title",
+  features: "https://aiya2026.democc.com/#features",
   youzanChain: "https://www.xinlingshou.com/products/liansuo",
   youzanStorePrice: "https://www.youzan.com/intro/wsc/price/stores",
   youzanMallPrice: "https://www.youzan.com/intro/wsc/price",
@@ -200,7 +200,7 @@ export default function AiyaFiveEndSystemValue() {
       </Stack>
 
       <Stack gap={10}>
-        <H2>一线厂商报价与外购明细</H2>
+        <H2>厂商报价与外购明细参考</H2>
         <Table headers={["采购项", "计价口径", "金额"]} rows={estimateRows} columnAlign={["left", "left", "right"]} />
         <Text size="small" tone="secondary">有赞部分采用官网单店标价按门店数外推。银豹部分采用卤味项目报价与增值报价表，续费和授权覆盖需重新询价。厂家若能覆盖同一订货、仓配或实施流程，按正式报价去重。</Text>
         <Row gap={13} wrap><Link href={sources.youzanStorePrice}>有赞门店官方价格</Link><Link href={sources.youzanMallPrice}>有赞微商城官方价格</Link><Link href={sources.youzanChain}>有赞连锁产品</Link></Row>
