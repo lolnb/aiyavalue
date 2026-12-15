@@ -53,6 +53,16 @@
   thead th{color:var(--muted);background:#f1e8de;font-weight:650}
   tbody th{font-weight:650}
   tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+  .mall-comparison{gap:8px}
+  .mall-comparison table{min-width:0}
+  .mall-comparison thead th:nth-child(-n+2){width:20%}
+  .mall-plan-price,.mall-plan-accounts{display:block;margin-top:3px;white-space:nowrap}
+  .mall-plan-accounts{color:var(--muted);font-size:13px}
+  .mall-plan-benefits{margin-top:4px}
+  @media(max-width:480px){
+    .mall-comparison th,.mall-comparison td{padding:8px 7px;font-size:13px}
+    .mall-plan-accounts{font-size:12px}
+  }
   .implementation-savings,.annual-breakdown{gap:9px}
   .implementation-savings{scroll-margin-top:16px}
   .implementation-costs{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:8px;background:var(--surface)}

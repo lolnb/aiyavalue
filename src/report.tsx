@@ -22,9 +22,30 @@ const storePlans = {
 type StorePlanKey = keyof typeof storePlans;
 
 const mallPlans = [
-  { name: "专业版", annual: 16_800 },
-  { name: "旗舰版", annual: 32_800 },
-  { name: "至尊版", annual: 59_800 },
+  {
+    name: "专业版",
+    annual: 16_800,
+    orderQuota: 20_000,
+    staffAccounts: 10,
+    audience: "适合成长型电商和门店拓展线上经营。",
+    benefits: "新签赠送商城搭建指导。同城配送、品牌范 Pro 和数据大屏按需付费开通。",
+  },
+  {
+    name: "旗舰版",
+    annual: 32_800,
+    orderQuota: 40_000,
+    staffAccounts: 30,
+    audience: "适合扩大分销或品牌经营规模，支持人群画像、商品洞察、数据大屏和高级管家。",
+    benefits: "分销方案支持进阶分销，新签赠送分销启动服务。品牌方案支持品牌范 Pro，新签赠送实操搭建。同城配送按需付费开通。",
+  },
+  {
+    name: "至尊版",
+    annual: 59_800,
+    orderQuota: 60_000,
+    staffAccounts: 100,
+    audience: "适合多场景私域经营，支持同城配送、品牌范 Pro、进阶分销和高级管家。",
+    benefits: "新签赠送商城实操搭建、分销启动服务和个性化装修。",
+  },
 ];
 const mallProfessional = mallPlans[0];
 
@@ -207,9 +228,17 @@ export default function AiyaFiveEndSystemValue() {
         <Row gap={13} wrap><Link href={sources.youzanStorePrice}>有赞门店官方价格</Link><Link href={sources.youzanMallPrice}>有赞微商城官方价格</Link><Link href={sources.youzanChain}>有赞连锁产品</Link></Row>
         <H2>有赞门店官网版本对照</H2>
         <Table headers={["版本", "官网单店年费", `${stores} 店年费`, "参考权益"]} rows={Object.values(storePlans).map(plan => [plan.name, `${plan.annual.toLocaleString("zh-CN")} 元`, `${wan(plan.annual * stores)} 万元`, plan.notes])} columnAlign={["left", "right", "right", "left"]} />
-        <H2>有赞微商城官网版本对照</H2>
-        <Table headers={["版本", "单套官网年费"]} rows={mallPlans.map(plan => [plan.name, `${plan.annual.toLocaleString("zh-CN")} 元`])} columnAlign={["left", "right"]} />
-        <Text size="small" tone="secondary">微商城面向线上商品、交易与会员营销。专业版覆盖小程序、会员储值、积分及人群运营，同城配送按需开通。官网列出单个网店的版本年费。连锁场景应按接入门店数量以及跨店会员、履约和加盟结算等能力向厂商询价。</Text>
+        <section className="stack mall-comparison" aria-labelledby="mall-comparison-title">
+          <h2 id="mall-comparison-title">有赞微商城官网版本对照</h2>
+          <Text size="small" tone="secondary">三个版本均支持微信及支付宝小程序、商品与订单管理、会员储值、积分和基础营销。</Text>
+          <Table headers={["版本与年费", "订单与账号", "适用场景与差异权益"]} rows={mallPlans.map(plan => [
+            <>{plan.name}<strong className="mall-plan-price">{plan.annual.toLocaleString("zh-CN")} 元</strong></>,
+            <>{plan.orderQuota.toLocaleString("zh-CN")} 单<span className="mall-plan-accounts">{plan.staffAccounts} 个员工账号</span></>,
+            <><p>{plan.audience}</p><p className="mall-plan-benefits">{plan.benefits}</p></>,
+          ])} columnAlign={["left", "left", "left"]} />
+          <Text size="small" tone="secondary">免费订单额度用于抵扣云服务费，按店按年计算，超出额度后按规则计费。员工账号可增购。</Text>
+          <Text size="small" tone="secondary">以上为单套网店官网年费。本测算的独立网店情景按 1 套专业版计入。连锁项目按接入门店数量、跨店会员、门店履约和加盟结算等范围向厂商询价。</Text>
+        </section>
       </Stack>
 
       <Divider />
