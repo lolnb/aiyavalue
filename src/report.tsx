@@ -64,8 +64,6 @@ function marketEstimate(stores: number, annualStorePrice: number, separateMall: 
     storeSoftware, mallSoftware, ordering, hardware, annual,
     firstLow: annual + upfrontLow,
     firstHigh: annual + upfrontHigh,
-    threeLow: annual * 3 + upfrontLow,
-    threeHigh: annual * 3 + upfrontHigh,
   };
 }
 
@@ -171,11 +169,8 @@ export default function AiyaFiveEndSystemValue() {
             </Row>
           </Row>
           <Divider />
-          <Row gap={24} wrap>
-            <Text>年度经常性授权 <strong>{wan(model.annual)} 万元／年</strong></Text>
-            <Text>三年外购预算 <strong>{range(model.threeLow, model.threeHigh)} 万元</strong></Text>
-          </Row>
-          <Text size="small" tone="secondary">区间来自实施预算。三年按相同订阅价，仓库三年账号、实施与换机费用在首年列支。集团采购折扣、收银点位续费、赠送服务、税率与按量费用按正式报价核定。</Text>
+          <Text>年度经常性授权 <strong>{wan(model.annual)} 万元／年</strong></Text>
+          <Text size="small" tone="secondary">区间来自实施预算。仓库账号按报价一次性支付，实施及所选换机费用计入首年。集团采购折扣、收银点位续费、赠送服务、税率与按量费用按正式报价核定。</Text>
         </Stack>
       </section>
 
