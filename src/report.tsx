@@ -6,7 +6,6 @@ const sources = {
   youzanChain: "https://www.xinlingshou.com/products/liansuo",
   youzanStorePrice: "https://www.youzan.com/intro/wsc/price/stores",
   youzanMallPrice: "https://www.youzan.com/intro/wsc/price",
-  historicChainPrice: "https://www.szmailang.cn/news/342.html",
   youzanService: "https://help.youzan.com/displaylist/detail_5_5-1-25433",
   youzanUsage: "https://help.youzan.com/displaylist/detail_5_5-1-41528",
   implementation: "https://www.sohu.com/a/1079960556_122985295",
@@ -33,6 +32,7 @@ const price = {
   supplyHeadquarters: 3_999,
   warehouseModule: 1_999,
   warehouseAccountThreeYears: 3_599,
+  headquartersBiAnnual: 4_999,
   scale: 1_699,
   payDevice: 129,
   trainingDayLow: 2_500,
@@ -51,6 +51,10 @@ const highDays = implementation.reduce((days, item) => days + item.high, 0);
 const implementationLow = lowDays * price.trainingDayLow;
 const implementationHigh = highDays * price.trainingDayHigh;
 const oneTimeSupply = price.supplyHeadquarters + price.warehouseModule + price.warehouseAccountThreeYears;
+const payroll = {
+  development: { people: 6, monthlyWage: 20_000, months: 12 },
+  operations: { people: 3, monthlyWage: 10_000 },
+};
 
 function marketEstimate(stores: number, annualStorePrice: number, separateMall: boolean, replaceHardware: boolean) {
   const storeSoftware = stores * annualStorePrice;
@@ -75,19 +79,6 @@ function range(low: number, high: number) {
   return wan(low) + "～" + wan(high);
 }
 
-function validDriver(value: string) {
-  const number = Number(value);
-  return value.trim() !== "" && Number.isFinite(number) && number > 0 ? number : null;
-}
-
-const scopeRows = [
-  ["会员商城", "在线点单、自提与外卖、储值、礼品卡、积分和卡券", "有赞门店和微商城专业版均含小程序与会员储值。仅在独立运营时另购微商城，专业版同城配送按需开通。"],
-  ["门店收银", "称重去皮、支付、扫码核销、退款与盘点", "有赞门店官网价格作为软件参照。正式报价核对 POS 点位续费和称重设备适配。"],
-  ["店长助手", "接单、移动核销、移动经营与结算、门店订货", "按有赞门店经营与银豹供应链门店端的实际授权范围核对。"],
-  ["运营管理后台", "总部商品、会员营销、定价、门店权限、订单、财务对账和金蝶单据", "有赞总部连锁、银豹总部供应链，以及云星瀚单据联调和迁移。"],
-  ["仓储发货", "PDA 作业、按线路拣货、实发称重、封包与差异退款", "银豹仓库基础能力及专属规则联调。以真实订单对照仓配和财务结果。"],
-];
-
 const valueRows = [
   ["会员与储值", "银豹微信通知 360 元／店／年，80 店折合 2.88 万元／年。若已包含于套餐或不需要额外开通，按报价去重。", "活动净贡献＝增量订单贡献毛利－赠额、优惠券、奖励和触达成本。充值本金按储值余额管理。"],
   ["总部与店长经营数据", "银豹六店方案中 BI 年费为 4,999 元，按总部一套。高级 BI 另列 1.5 万／3 万元的历史档位，计费周期与已有权益待核。", "用活动配置、报表编制和门店复核的节省工时乘岗位全成本。"],
@@ -109,18 +100,13 @@ export default function AiyaFiveEndSystemValue() {
   const [storePlanKey, setStorePlanKey] = useState<StorePlanKey>("professional");
   const [mallMode, setMallMode] = useState("included");
   const [hardwareMode, setHardwareMode] = useState("reuse");
-  const [months, setMonths] = useState("6");
-  const [buildMonthlyCost, setBuildMonthlyCost] = useState("3");
-  const [runMonthlyCost, setRunMonthlyCost] = useState("3");
 
   const stores = Number(storeScope);
   const storePlan = storePlans[storePlanKey];
   const model = marketEstimate(stores, storePlan.annual, mallMode === "separate", hardwareMode === "replace");
-  const buildMonths = validDriver(months);
-  const buildRate = validDriver(buildMonthlyCost);
-  const runRate = validDriver(runMonthlyCost);
-  const buildEstimate = buildMonths !== null && buildRate !== null ? 6 * buildMonths * buildRate : null;
-  const yearlyRunEstimate = runRate !== null ? 3 * 12 * runRate : null;
+  const developmentWages = payroll.development.people * payroll.development.monthlyWage * payroll.development.months;
+  const monthlyOperationsWages = payroll.operations.people * payroll.operations.monthlyWage;
+  const yearlyOperationsWages = monthlyOperationsWages * 12;
   const panelStyle = { border: `1px solid ${theme.stroke.secondary}`, borderRadius: 10, padding: 18 };
   const labelStyle = { flex: "1 1 175px", display: "grid", gap: 5 };
   const metricStyle = { fontSize: 24, color: theme.accent.primary };
@@ -132,6 +118,13 @@ export default function AiyaFiveEndSystemValue() {
     ["银豹总部与单仓授权", "总部买断 3,999 元＋仓库模块买断 1,999 元＋仓库账号三年 3,599 元", `${wan(oneTimeSupply)} 万元首年支付`],
     ["外部实施预算", `${lowDays}～${highDays} 人天，按 2,500～3,500 元／人天`, `${range(implementationLow, implementationHigh)} 万元首年`],
     ["称重硬件", hardwareMode === "replace" ? `${stores} 套 ×（一体秤 1,699 元＋支付盒子 129 元）` : "复用现有设备，需验证秤、支付盒子及打印机兼容性", hardwareMode === "replace" ? `${wan(model.hardware)} 万元首年` : "复用情景"],
+  ];
+  const annualValueRows = [
+    ["会员商城", "小程序点单、自提、储值、礼品卡与营销。按一套有赞微商城专业版的独立年费参考。", `${wan(mallProfessional.annual)} 万元／年`, mallMode === "separate" ? "所选方案另购一套，计入年度授权。" : "小程序与会员能力随门店套餐计价。独立商城金额为对照价。"],
+    ["门店收银", `称重、扫码支付、核销、退款与盘点。${stores} 店 × 有赞门店${storePlan.name} ${storePlan.annual.toLocaleString("zh-CN")} 元／店／年。`, `${wan(model.storeSoftware)} 万元／年`, "门店套餐计一次，含部分会员商城与店长经营能力。称重外设与 POS 点位续费需确认。"],
+    ["店长助手", "手机接单、核销、结算和订货。可单独核价的订货功能按银豹供应链门店端 130 店 × 299 元／店／年。", `${wan(model.ordering)} 万元／年`, "订货授权计入年度费用。接单、核销与移动经营按门店套餐权益核对。"],
+    ["运营管理后台", "总部商品、权限、营销、报表与财务。以已报价的银豹总部 BI 一套 4,999 元／年作为经营分析参照。", `${wan(price.headquartersBiAnnual)} 万元／年`, "BI 按是否增购计价。集团权限、加盟结算和云星瀚对接按合同核价。"],
+    ["仓储发货", "手持扫码、线路发货、实发称重和封包。银豹基础仓库账号 3,599 元 ÷ 3 个授权年度。", `${wan(price.warehouseAccountThreeYears / 3)} 万元／年`, "年化金额用于价值对照，合同款在首年一次支付。线路规则、差异退款和接口联调列入实施范围。"],
   ];
 
   return (
@@ -184,8 +177,8 @@ export default function AiyaFiveEndSystemValue() {
       <Stack gap={10}>
         <H2>一线厂商报价与外购明细</H2>
         <Table headers={["采购项", "计价口径", "金额"]} rows={estimateRows} columnAlign={["left", "left", "right"]} />
-        <Text size="small" tone="secondary">有赞部分采用官网单店标价按门店数外推。此前引用的 2,500 元／店／年，是 2024 年连锁标准版在总部订阅基础上增购的「同城云店＋门店收银管理」经营单元，权利范围按当年公告。银豹部分采用 2024 年卤味项目报价与增值报价表，续费和授权覆盖需重新询价。厂家若能覆盖同一订货、仓配或实施流程，按正式报价去重。</Text>
-        <Row gap={13} wrap><Link href={sources.youzanStorePrice}>有赞门店官方价格</Link><Link href={sources.youzanMallPrice}>有赞微商城官方价格</Link><Link href={sources.historicChainPrice}>2024 年连锁历史计费公告</Link><Link href={sources.youzanChain}>有赞连锁产品</Link></Row>
+        <Text size="small" tone="secondary">有赞部分采用官网单店标价按门店数外推。银豹部分采用卤味项目报价与增值报价表，续费和授权覆盖需重新询价。厂家若能覆盖同一订货、仓配或实施流程，按正式报价去重。</Text>
+        <Row gap={13} wrap><Link href={sources.youzanStorePrice}>有赞门店官方价格</Link><Link href={sources.youzanMallPrice}>有赞微商城官方价格</Link><Link href={sources.youzanChain}>有赞连锁产品</Link></Row>
         <H2>有赞门店官网版本对照</H2>
         <Table headers={["版本", "官网单店年费", `${stores} 店年费`, "参考权益"]} rows={Object.values(storePlans).map(plan => [plan.name, `${plan.annual.toLocaleString("zh-CN")} 元`, `${wan(plan.annual * stores)} 万元`, plan.notes])} columnAlign={["left", "right", "right", "left"]} />
         <H2>有赞微商城官网版本对照</H2>
@@ -199,22 +192,12 @@ export default function AiyaFiveEndSystemValue() {
         <Table headers={["实施工作", "工作量（人天）", "交付范围"]} rows={implementation.map(item => [item.title, `${item.low}～${item.high}`, item.scope])} columnAlign={["left", "right", "left"]} />
         <Text>按 <strong>{lowDays}～{highDays} 人天</strong>、<strong>2,500～3,500 元／人天</strong>测算，外部实施预算为 <strong>{range(implementationLow, implementationHigh)} 万元</strong>。人天是本项目估算，单价是行业文章披露的金蝶原厂实施参考，深度开发及现场覆盖范围按合同归并。已随软件包含的培训或实施应从预算中扣除。</Text>
         <Row gap={13} wrap><Link href={sources.youzanService}>有赞交付服务说明</Link><Link href={sources.implementation}>金蝶实施人天市场参考</Link></Row>
-        <section aria-label="自研人力成本测算" style={panelStyle}>
-          <Stack gap={12}>
-            <Text weight="semibold">自研人力成本测算</Text>
-            <Text size="small" tone="secondary">实际人数为上线期 6 人、当前 3 人。默认 6 个月及人均月全成本 3 万元是演示参数，可填写财务实际数。月全成本按公司口径包含薪酬及雇主承担费用。</Text>
-            <Row gap={12} wrap>
-              <label style={labelStyle}><Text as="span">开发期（月）</Text><input type="number" min="0.1" step="0.5" value={months} onChange={(event: { currentTarget: HTMLInputElement }) => setMonths(event.currentTarget.value)} /></label>
-              <label style={labelStyle}><Text as="span">开发月全成本（万元／人）</Text><input type="number" min="0.01" step="0.1" value={buildMonthlyCost} onChange={(event: { currentTarget: HTMLInputElement }) => setBuildMonthlyCost(event.currentTarget.value)} /></label>
-              <label style={labelStyle}><Text as="span">运维月全成本（万元／人）</Text><input type="number" min="0.01" step="0.1" value={runMonthlyCost} onChange={(event: { currentTarget: HTMLInputElement }) => setRunMonthlyCost(event.currentTarget.value)} /></label>
-            </Row>
-            <div aria-live="polite">
-              <Row gap={22} wrap>
-                <Text>开发上线期人力 <strong>{buildEstimate === null ? "待录入" : buildEstimate.toFixed(2) + " 万元"}</strong></Text>
-                <Text>当前年度运维迭代人力 <strong>{yearlyRunEstimate === null ? "待录入" : yearlyRunEstimate.toFixed(2) + " 万元／年"}</strong></Text>
-              </Row>
-            </div>
-            <Text size="small" tone="secondary">上线期支出用于回顾建设投入。后续方案比较以同周期、同交付范围核算，分别加上云资源、内部管理、第三方增购以及实际交易费用。</Text>
+        <section aria-label="自研工资投入" style={panelStyle}>
+          <Stack gap={8}>
+            <Text weight="semibold">自研工资投入</Text>
+            <Text>开发上线期 <strong>{wan(developmentWages)} 万元</strong>，按 6 人 × 2 万元／人／月 × 12 个月计算。</Text>
+            <Text>当前运维迭代 <strong>{wan(monthlyOperationsWages)} 万元／月</strong>，按 3 人 × 1 万元／人／月计算，全年折合 <strong>{wan(yearlyOperationsWages)} 万元</strong>。</Text>
+            <Text size="small" tone="secondary">金额按工资口径计算。社保、公积金、奖金及云资源按实际支出另计。</Text>
           </Stack>
         </section>
       </Stack>
@@ -231,17 +214,19 @@ export default function AiyaFiveEndSystemValue() {
       </Stack>
 
       <Divider />
-      <Stack gap={9}>
-        <H2>五端对应的交付范围</H2>
-        <Table headers={["爱鸭端口", "现有关键能力", "替代采购与验收要点"]} rows={scopeRows} />
-        <Text size="small" tone="secondary">核心验收串联两笔业务。顾客订单核对支付、称重收银、核销与店长结算。工厂订货核对订单确认、线路发货、实发差异、退款和云星瀚入账。</Text>
-      </Stack>
-
       <Stack gap={7}>
         <H2>附件依据</H2>
         <Text size="small">卤味项目称重报价方案 8.14 · 「一体秤套餐」第 6～25 行，六店软硬件合计 28,366 元；「可选增值产品」第 4～9、11～19 行，含供应链、API 和 BI。API 批次及用量单价按实际调用明细和合同核价。</Text>
         <Text size="small">分账标准手续费测算及报价模板 · 「收费项目及规则」第 2～13 行及「年手续费测算」第 3～11 行。</Text>
         <Text size="small">有赞连锁标准版解决方案 · 2024 年 1 月版，第 3、27、39、73、77、81 页，分别核对功能、资金归集及培训和上线服务说明。</Text>
+      </Stack>
+
+      <Stack gap={9}>
+        <H2>五端年度价值测算</H2>
+        <Text>按各端可核价的替代功能估算年度采购价值。共用套餐按一份授权入账，另购模块和一次性付费按下表列示。</Text>
+        <Table headers={["爱鸭端口", "功能与报价依据", "年度价值参考", "当前情景计费口径"]} rows={annualValueRows} />
+        <Text>当前情景计入首屏的年度授权费合计 <strong>{wan(model.annual)} 万元／年</strong>。</Text>
+        <Text size="small" tone="secondary">各端参考金额以已核价的功能范围为准。总部连锁、仓配定制和接口实施范围按实际合同核对。验收以两笔业务贯通五端，顾客订单核对支付、称重、核销和结算，工厂订货核对线路实发、差异退款和财务入账。</Text>
       </Stack>
     </Stack>
   );
