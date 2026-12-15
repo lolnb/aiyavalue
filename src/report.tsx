@@ -8,6 +8,8 @@ const sources = {
   youzanMallPrice: "https://www.youzan.com/intro/wsc/price",
   youzanService: "https://help.youzan.com/displaylist/detail_5_5-1-25433",
   youzanUsage: "https://help.youzan.com/displaylist/detail_5_5-1-41528",
+  wmsProduct: "https://www.wangdian.cn/newWms/",
+  wmsPricing: "https://www.wangdian.cn/special/52137/",
   implementation: "https://www.sohu.com/a/1079960556_122985295",
 };
 
@@ -33,11 +35,16 @@ const price = {
   warehouseModule: 1_999,
   warehouseAccountThreeYears: 3_599,
   headquartersBiAnnual: 4_999,
+  warehouseSites: 1,
+  warehousePerSiteAnnual: 100_000,
   scale: 1_699,
   payDevice: 129,
   trainingDayLow: 2_500,
   trainingDayHigh: 3_500,
 };
+
+const storePackageShare = { membership: 0.30, cashier: 0.50, manager: 0.10, headquarters: 0.10 };
+const warehouseAnnual = price.warehouseSites * price.warehousePerSiteAnnual;
 
 const implementation = [
   { title: "调研与总部规则配置", low: 12, high: 18, scope: "统一商品、门店权限、会员权益与直营加盟口径" },
@@ -50,7 +57,7 @@ const lowDays = implementation.reduce((days, item) => days + item.low, 0);
 const highDays = implementation.reduce((days, item) => days + item.high, 0);
 const implementationLow = lowDays * price.trainingDayLow;
 const implementationHigh = highDays * price.trainingDayHigh;
-const oneTimeSupply = price.supplyHeadquarters + price.warehouseModule + price.warehouseAccountThreeYears;
+const basicWarehousePackage = price.warehouseModule + price.warehouseAccountThreeYears;
 const payroll = {
   development: { people: 6, monthlyWage: 20_000, months: 12 },
   operations: { people: 3, monthlyWage: 10_000 },
@@ -61,11 +68,18 @@ function marketEstimate(stores: number, annualStorePrice: number, separateMall: 
   const mallSoftware = separateMall ? mallProfessional.annual : 0;
   const ordering = price.orderingStores * price.orderingPerStore;
   const hardware = replaceHardware ? stores * (price.scale + price.payDevice) : 0;
-  const annual = storeSoftware + mallSoftware + ordering;
-  const upfrontLow = oneTimeSupply + implementationLow + hardware;
-  const upfrontHigh = oneTimeSupply + implementationHigh + hardware;
+  const annualBySystem = {
+    membership: storeSoftware * storePackageShare.membership + mallSoftware,
+    cashier: storeSoftware * storePackageShare.cashier,
+    manager: storeSoftware * storePackageShare.manager + ordering,
+    headquarters: storeSoftware * storePackageShare.headquarters + price.headquartersBiAnnual,
+    warehouse: warehouseAnnual,
+  };
+  const annual = Object.values(annualBySystem).reduce((total, amount) => total + amount, 0);
+  const upfrontLow = price.supplyHeadquarters + implementationLow + hardware;
+  const upfrontHigh = price.supplyHeadquarters + implementationHigh + hardware;
   return {
-    storeSoftware, mallSoftware, ordering, hardware, annual,
+    storeSoftware, mallSoftware, ordering, hardware, annual, annualBySystem,
     firstLow: annual + upfrontLow,
     firstHigh: annual + upfrontHigh,
   };
@@ -75,6 +89,10 @@ function wan(amountInYuan: number) {
   return (amountInYuan / 10_000).toFixed(2);
 }
 
+function annualAmount(amountInYuan: number) {
+  return `${wan(amountInYuan)} 万元／年`;
+}
+
 function range(low: number, high: number) {
   return wan(low) + "～" + wan(high);
 }
@@ -82,7 +100,7 @@ function range(low: number, high: number) {
 const valueRows = [
   ["会员与储值", "银豹微信通知 360 元／店／年，80 店折合 2.88 万元／年。若已包含于套餐或不需要额外开通，按报价去重。", "活动净贡献＝增量订单贡献毛利－赠额、优惠券、奖励和触达成本。充值本金按储值余额管理。"],
   ["总部与店长经营数据", "银豹六店方案中 BI 年费为 4,999 元，按总部一套。高级 BI 另列 1.5 万／3 万元的历史档位，计费周期与已有权益待核。", "用活动配置、报表编制和门店复核的节省工时乘岗位全成本。"],
-  ["线路发货和业财联动", "银豹仓库模块和账号可作为采购参照，线路封包、实发差异退款与云星瀚异常处理进入实施包。", "按每单处理耗时、实发差错率和对账返工次数取样，并按可比订单量年度化。"],
+  ["线路发货和业财联动", "单仓发货授权参考慧策旺店通 WMS 市场区间。线路封包、实发差异退款与云星瀚异常处理进入实施包。", "按每单处理耗时、实发差错率和对账返工次数取样，并按可比订单量年度化。"],
   ["外部系统接口", "银豹历史报价列示 API 调用量档位。301～3,000 次 2,000 元，3,001～6,000 次 2,500 元，6,001～10,000 次 3,000 元。周期和接口范围待询价。", "按收银、订单、库存和财务的实际接口调用分开取数，确认是否已包含在套餐中。"],
   ["库存与盘点", "已有称重、批量调价、订货、盘点和库存规则；软件授权入采购基线。", "盘点节省工时与可归因的短发、漏发、报损差额按实际记录核算。"],
 ];
@@ -114,16 +132,21 @@ export default function AiyaFiveEndSystemValue() {
     ["有赞微商城（独立网店）", separateMall ? "另开 1 套微商城专业版网店" : "采用有赞门店套餐内的小程序与会员权益", separateMall ? `${wan(model.mallSoftware)} 万元／年` : "沿用门店套餐"],
     ["总部连锁及加盟授权", "按实际接入门店数、跨店会员与储值、门店履约、加盟结算及总部权限询价，核对与单店套餐重叠的权益。", "待确认集团报价"],
     ["银豹供应链门店端", "130 家订货门店 × 299 元／店／年", `${wan(model.ordering)} 万元／年`],
-    ["银豹总部与单仓授权", "总部买断 3,999 元＋仓库模块买断 1,999 元＋仓库账号三年 3,599 元", `${wan(oneTimeSupply)} 万元首年支付`],
+    ["银豹供应链总部", "总部供应链买断 3,999 元", `${wan(price.supplyHeadquarters)} 万元首年支付`],
+    ["银豹总部 BI", "经营分析按总部一套 4,999 元／年测算", annualAmount(price.headquartersBiAnnual)],
+    ["单仓发货软件", `${price.warehouseSites} 个工厂仓 × ${annualAmount(price.warehousePerSiteAnnual)}。按慧策旺店通披露的 WMS 市场区间取预算值。`, annualAmount(warehouseAnnual)],
     ["外部实施预算", `${lowDays}～${highDays} 人天，按 2,500～3,500 元／人天`, `${range(implementationLow, implementationHigh)} 万元首年`],
     ["称重硬件", hardwareMode === "replace" ? `${stores} 套 ×（一体秤 1,699 元＋支付盒子 129 元）` : "复用现有设备，需验证秤、支付盒子及打印机兼容性", hardwareMode === "replace" ? `${wan(model.hardware)} 万元首年` : "复用情景"],
   ];
+  const sharedAmount = (share: number) => annualAmount(model.storeSoftware * share);
+  const percent = (share: number) => `${Math.round(share * 100)}%`;
+  const allocated = model.annualBySystem;
   const annualValueRows = [
-    ["会员商城", "统一小程序点单、门店自提与配送、会员储值、礼品卡和营销。连锁报价按接入门店和跨店经营权益询价。", "连锁商城授权待询价", separateMall ? `另购 1 套独立网店，计入 ${wan(model.mallSoftware)} 万元／年。连锁权益单独核价。` : "基础小程序和会员权益随门店套餐计价。连锁权益单独核价。"],
-    ["门店收银", "称重、扫码支付、核销、退款与盘点。收银单模块与 POS 点位续费按厂商正式报价核价。", "收银单模块待询价", `与商城、店长经营共用门店套餐。${stores} 店 × ${storePlan.annual.toLocaleString("zh-CN")} 元／店／年为套餐合计，计入 ${wan(model.storeSoftware)} 万元／年。`],
-    ["店长助手", "手机接单、核销、结算和订货。可单独核价的订货功能按银豹供应链门店端 130 店 × 299 元／店／年。", `${wan(model.ordering)} 万元／年`, "订货授权计入年度费用。接单、核销与移动经营按门店套餐权益核对。"],
-    ["运营管理后台", "总部商品、权限、营销、报表与财务。以已报价的银豹总部 BI 一套 4,999 元／年作为经营分析参照。", `${wan(price.headquartersBiAnnual)} 万元／年`, "BI 按是否增购计价。集团权限、加盟结算和云星瀚对接按合同核价。"],
-    ["仓储发货", "手持扫码、线路发货、实发称重和封包。银豹基础仓库账号 3,599 元 ÷ 3 个授权年度。", `${wan(price.warehouseAccountThreeYears / 3)} 万元／年`, "年化金额用于价值对照，合同款在首年一次支付。线路规则、差异退款和接口联调列入实施范围。"],
+    ["会员商城", "小程序点单、到店自提、会员储值、礼品卡和营销。", annualAmount(allocated.membership), `门店套餐分摊 ${percent(storePackageShare.membership)}，即 ${sharedAmount(storePackageShare.membership)}。${separateMall ? `另加独立网店 ${annualAmount(model.mallSoftware)}。` : "跨店专项授权按接入范围核价。"}`],
+    ["门店收银", "称重、扫码支付、核销、退款与盘点。", annualAmount(allocated.cashier), `门店套餐分摊 ${percent(storePackageShare.cashier)}，对应门店交易与库存作业。POS 点位续费按合同核价。`],
+    ["店长助手", "手机接单、核销、结算与门店订货。", annualAmount(allocated.manager), `门店套餐分摊 ${percent(storePackageShare.manager)}，即 ${sharedAmount(storePackageShare.manager)}，加银豹 130 家门店订货 ${annualAmount(model.ordering)}。`],
+    ["运营管理后台", "总部商品与营销管理、经营分析和报表。", annualAmount(allocated.headquarters), `门店套餐分摊 ${percent(storePackageShare.headquarters)}，即 ${sharedAmount(storePackageShare.headquarters)}，加总部 BI 一套 ${annualAmount(price.headquartersBiAnnual)}。`],
+    ["仓储发货", "工厂仓手持扫码、分拣、实发称重、封包及出库复核。", annualAmount(allocated.warehouse), `${price.warehouseSites} 个工厂仓 × ${annualAmount(price.warehousePerSiteAnnual)}，按 WMS 年度授权估算。线路发货、差异退款和业财联调列为首年实施。`],
   ];
 
   return (
@@ -140,24 +163,24 @@ export default function AiyaFiveEndSystemValue() {
             <p className="annual-value-amount" aria-live="polite" aria-atomic="true">
               <strong>{wan(model.annual)}</strong>{" "}<span>万元／年</span>
             </p>
-            <Text size="small" tone="secondary">按所选情景下已核价的年度软件授权估算，共用套餐计一次。连锁专项授权待询价。</Text>
+            <Text size="small" tone="secondary">按年度替代采购估算，共用授权计一次。</Text>
           </div>
           <div className="scenario-fields">
             <label>
               <Text as="span" weight="semibold">收银门店规模</Text>
-              <Select value={storeScope} onChange={setStoreScope} options={[{ value: "80", label: "约 80 家已部署门店" }, { value: "30", label: "约 30 家常用门店" }]} />
+              <Select value={storeScope} onChange={setStoreScope} options={[{ value: "80", label: "约 80 家已部署" }, { value: "30", label: "约 30 家常用" }]} />
             </label>
             <label>
               <Text as="span" weight="semibold">有赞门店版本</Text>
-              <Select value={storePlanKey} onChange={value => setStorePlanKey(value as StorePlanKey)} options={Object.entries(storePlans).map(([key, plan]) => ({ value: key, label: `${plan.name} · ¥${plan.annual.toLocaleString("zh-CN")}/年` }))} />
+              <Select value={storePlanKey} onChange={value => setStorePlanKey(value as StorePlanKey)} options={Object.entries(storePlans).map(([key, plan]) => ({ value: key, label: `${plan.name} ¥${plan.annual.toLocaleString("zh-CN")}/年` }))} />
             </label>
             <label>
               <Text as="span" weight="semibold">线上商城情景</Text>
-              <Select value={mallMode} onChange={setMallMode} options={[{ value: "included", label: "采用门店套餐内权益" }, { value: "separate", label: "另购独立微商城" }]} />
+              <Select value={mallMode} onChange={setMallMode} options={[{ value: "included", label: "采用门店套餐" }, { value: "separate", label: "另购独立微商城" }]} />
             </label>
             <label>
               <Text as="span" weight="semibold">硬件采购情景</Text>
-              <Select value={hardwareMode} onChange={setHardwareMode} options={[{ value: "reuse", label: "沿用现有硬件" }, { value: "replace", label: "收银门店全量换机" }]} />
+              <Select value={hardwareMode} onChange={setHardwareMode} options={[{ value: "reuse", label: "沿用现有硬件" }, { value: "replace", label: "全量换机" }]} />
             </label>
           </div>
         </div>
@@ -165,7 +188,7 @@ export default function AiyaFiveEndSystemValue() {
           <p className="first-year-amount" aria-live="polite" aria-atomic="true">
             外购首年总费用 <strong>{range(model.firstLow, model.firstHigh)} 万元</strong>
           </p>
-          <Text size="small" tone="secondary">首年费用含仓储一次性授权、实施及所选换机费用。总部连锁授权、按量交易费及其他合同条款按正式报价核定。</Text>
+          <Text size="small" tone="secondary">含年度授权、一次性实施及所选换机。连锁专项授权与按量交易费按合同核定。</Text>
         </div>
       </section>
 
@@ -223,14 +246,14 @@ export default function AiyaFiveEndSystemValue() {
         <Text size="small">有赞连锁标准版解决方案 · 2024 年 1 月版，第 3、27、39、73、77、81 页，分别核对功能、资金归集及培训和上线服务说明。</Text>
       </Stack>
 
-      <Stack gap={9}>
-        <H2>五端年度价值测算</H2>
-        <Text>有赞门店套餐覆盖收银、商城及部分店长经营能力，按 {stores} 家收银门店外推的 <strong>{wan(model.storeSoftware)} 万元／年</strong> 属于三端共用套餐。各端单独列出可核价的模块和待询价的范围。</Text>
-        <Text>有赞微商城专业版 <strong>{wan(mallProfessional.annual)} 万元／年</strong> 对应一套独立网店。爱鸭会员商城的连锁采购报价需覆盖实际接入门店、跨店会员及储值、门店履约和加盟结算。</Text>
-        <Table headers={["爱鸭端口", "功能与计费范围", "年度报价参考", "当前情景计费口径"]} rows={annualValueRows} />
-        <Text>当前情景下，已核价的年度授权去重后合计 <strong>{wan(model.annual)} 万元／年</strong>，对应首屏的五端系统每年度总价值。</Text>
-        <Text size="small" tone="secondary">各端参考金额以已核价的功能范围为准。总部连锁、仓配定制和接口实施范围按实际合同核对。验收以两笔业务贯通五端，顾客订单核对支付、称重、核销和结算，工厂订货核对线路实发、差异退款和财务入账。</Text>
-      </Stack>
+      <section className="stack annual-breakdown" aria-labelledby="annual-breakdown-title">
+        <h2 id="annual-breakdown-title">五端年度价值测算</h2>
+        <Text>按 {stores} 家门店外推的有赞门店套餐共 <strong>{annualAmount(model.storeSoftware)}</strong>。表中按各端使用范围分摊，比例为本次估算假设。独立微商城专业版每套 <strong>{annualAmount(mallProfessional.annual)}</strong>，按所选情景计入。</Text>
+        <Table headers={["爱鸭端口", "功能范围", "年度测算金额", "测算依据"]} rows={annualValueRows} columnAlign={["left", "left", "right", "left"]} />
+        <Text>五端年度测算合计 <strong>{annualAmount(model.annual)}</strong>。</Text>
+        <Text size="small" tone="secondary">慧策旺店通公开材料列示国内 WMS 授权为每年几万元至十几万元，按单仓取 {annualAmount(price.warehousePerSiteAnnual)} 估算。银豹基础仓库模块和账号合计 {wan(basicWarehousePackage)} 万元，供轻量方案比价。首年实施另计，具体覆盖范围及年费以厂商报价为准。</Text>
+        <Row gap={13} wrap><Link href={sources.wmsProduct}>慧策旺店通 WMS 功能</Link><Link href={sources.wmsPricing}>WMS 授权费用参考</Link></Row>
+      </section>
     </Stack>
   );
 }
