@@ -10,7 +10,7 @@ const sources = {
   youzanUsage: "https://help.youzan.com/displaylist/detail_5_5-1-41528",
   wmsProduct: "https://www.wangdian.cn/newWms/",
   wmsPricing: "https://www.wangdian.cn/special/52137/",
-  implementation: "https://www.sohu.com/a/1079960556_122985295",
+  kingdeeServices: "https://www.kingdee.com/services/concentrate",
 };
 
 const storePlans = {
@@ -39,8 +39,8 @@ const price = {
   warehousePerSiteAnnual: 100_000,
   scale: 1_699,
   payDevice: 129,
-  trainingDayLow: 2_500,
-  trainingDayHigh: 3_500,
+  implementationDayRateLow: 2_500,
+  implementationDayRateHigh: 3_500,
 };
 
 const storePackageShare = { membership: 0.30, cashier: 0.50, manager: 0.10, headquarters: 0.10 };
@@ -55,8 +55,9 @@ const implementation = [
 
 const lowDays = implementation.reduce((days, item) => days + item.low, 0);
 const highDays = implementation.reduce((days, item) => days + item.high, 0);
-const implementationLow = lowDays * price.trainingDayLow;
-const implementationHigh = highDays * price.trainingDayHigh;
+const implementationLow = lowDays * price.implementationDayRateLow;
+const implementationHigh = highDays * price.implementationDayRateHigh;
+const implementationDayRate = `${price.implementationDayRateLow.toLocaleString("zh-CN")}～${price.implementationDayRateHigh.toLocaleString("zh-CN")} 元／人天`;
 const basicWarehousePackage = price.warehouseModule + price.warehouseAccountThreeYears;
 const payroll = {
   development: { people: 6, monthlyWage: 20_000, months: 12 },
@@ -135,7 +136,7 @@ export default function AiyaFiveEndSystemValue() {
     ["银豹供应链总部", "总部供应链买断 3,999 元", `${wan(price.supplyHeadquarters)} 万元首年支付`],
     ["银豹总部 BI", "经营分析按总部一套 4,999 元／年测算", annualAmount(price.headquartersBiAnnual)],
     ["单仓发货软件", `${price.warehouseSites} 个工厂仓 × ${annualAmount(price.warehousePerSiteAnnual)}。按慧策旺店通披露的 WMS 市场区间取预算值。`, annualAmount(warehouseAnnual)],
-    ["外部实施预算", `${lowDays}～${highDays} 人天，按 2,500～3,500 元／人天`, `${range(implementationLow, implementationHigh)} 万元首年`],
+    ["外部实施预算", `${lowDays}～${highDays} 人天，按 ${implementationDayRate} 暂估，正式单价待询价`, `${range(implementationLow, implementationHigh)} 万元首年`],
     ["称重硬件", hardwareMode === "replace" ? `${stores} 套 ×（一体秤 1,699 元＋支付盒子 129 元）` : "复用现有设备，需验证秤、支付盒子及打印机兼容性", hardwareMode === "replace" ? `${wan(model.hardware)} 万元首年` : "复用情景"],
   ];
   const sharedAmount = (share: number) => annualAmount(model.storeSoftware * share);
@@ -215,8 +216,8 @@ export default function AiyaFiveEndSystemValue() {
       <Stack gap={10}>
         <H2>实施预算与自研投入</H2>
         <Table headers={["实施工作", "工作量（人天）", "交付范围"]} rows={implementation.map(item => [item.title, `${item.low}～${item.high}`, item.scope])} columnAlign={["left", "right", "left"]} />
-        <Text>按 <strong>{lowDays}～{highDays} 人天</strong>、<strong>2,500～3,500 元／人天</strong>测算，外部实施预算为 <strong>{range(implementationLow, implementationHigh)} 万元</strong>。人天是本项目估算，单价是行业文章披露的金蝶原厂实施参考，深度开发及现场覆盖范围按合同归并。已随软件包含的培训或实施应从预算中扣除。</Text>
-        <Row gap={13} wrap><Link href={sources.youzanService}>有赞交付服务说明</Link><Link href={sources.implementation}>金蝶实施人天市场参考</Link></Row>
+        <Text>本项目暂按 <strong>{lowDays}～{highDays} 人天</strong>及 <strong>{implementationDayRate}</strong>估算，外部实施预算为 <strong>{range(implementationLow, implementationHigh)} 万元</strong>。金蝶官网列出数据迁移、部署配置和培训等专项服务，实施单价按实际交付范围向厂商询价。软件套餐已包含的培训和实施按合同扣除。</Text>
+        <Row gap={13} wrap><Link href={sources.youzanService}>有赞交付服务说明</Link><Link href={sources.kingdeeServices}>金蝶官方专项服务说明</Link></Row>
         <section aria-label="自研工资投入" style={panelStyle}>
           <Stack gap={8}>
             <Text weight="semibold">自研工资投入</Text>
