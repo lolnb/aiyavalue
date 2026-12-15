@@ -53,7 +53,13 @@
   thead th{color:var(--muted);background:#f1e8de;font-weight:650}
   tbody th{font-weight:650}
   tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
-  .annual-breakdown{gap:9px}
+  .implementation-savings,.annual-breakdown{gap:9px}
+  .implementation-savings{scroll-margin-top:16px}
+  .implementation-costs{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .implementation-costs li{padding:9px 12px}
+  .implementation-costs li+li{border-top:1px solid var(--line)}
+  .implementation-work{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px;font-size:15px;font-weight:650}
+  .implementation-figure,.implementation-work strong{white-space:nowrap;font-variant-numeric:tabular-nums}
   .annual-breakdown thead th:nth-child(3),.annual-breakdown tbody td:nth-child(3){white-space:nowrap}
   .annual-breakdown tbody td:nth-child(3){color:var(--accent);font-weight:750}
   hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}

@@ -136,7 +136,7 @@ export default function AiyaFiveEndSystemValue() {
     ["银豹供应链总部", "总部供应链买断 3,999 元", `${wan(price.supplyHeadquarters)} 万元首年支付`],
     ["银豹总部 BI", "经营分析按总部一套 4,999 元／年测算", annualAmount(price.headquartersBiAnnual)],
     ["单仓发货软件", `${price.warehouseSites} 个工厂仓 × ${annualAmount(price.warehousePerSiteAnnual)}。按慧策旺店通披露的 WMS 市场区间取预算值。`, annualAmount(warehouseAnnual)],
-    ["外部实施预算", `${lowDays}～${highDays} 人天，按 ${implementationDayRate} 暂估，正式单价待询价`, `${range(implementationLow, implementationHigh)} 万元首年`],
+    [<a href="#implementation-savings">外部实施预算</a>, `${lowDays}～${highDays} 人天，按 ${implementationDayRate} 暂估，正式单价待询价`, `${range(implementationLow, implementationHigh)} 万元首年`],
     ["称重硬件", hardwareMode === "replace" ? `${stores} 套 ×（一体秤 1,699 元＋支付盒子 129 元）` : "复用现有设备，需验证秤、支付盒子及打印机兼容性", hardwareMode === "replace" ? `${wan(model.hardware)} 万元首年` : "复用情景"],
   ];
   const sharedAmount = (share: number) => annualAmount(model.storeSoftware * share);
@@ -154,7 +154,7 @@ export default function AiyaFiveEndSystemValue() {
     <Stack gap={24} style={{ maxWidth: 1040, margin: "0 auto", padding: "28px clamp(14px, 4vw, 40px)", color: theme.text.primary }}>
       <Stack gap={7}>
         <H1>爱鸭五端系统价值测算</H1>
-        <Text size="small" tone="secondary">领导汇报用 · 门店规模取 2026 年 12 月 1 日项目统计 · 厂商报价与实施参考于 2026 年 12 月 15 日复核</Text>
+        <Text size="small" tone="secondary">门店规模取 2026 年 12 月 1 日项目统计 · 厂商报价与实施参考于 2026 年 12 月 15 日复核</Text>
       </Stack>
 
       <section className="value-overview" aria-labelledby="annual-value-title">
@@ -214,10 +214,7 @@ export default function AiyaFiveEndSystemValue() {
 
       <Divider />
       <Stack gap={10}>
-        <H2>实施预算与自研投入</H2>
-        <Table headers={["实施工作", "工作量（人天）", "交付范围"]} rows={implementation.map(item => [item.title, `${item.low}～${item.high}`, item.scope])} columnAlign={["left", "right", "left"]} />
-        <Text>本项目暂按 <strong>{lowDays}～{highDays} 人天</strong>及 <strong>{implementationDayRate}</strong>估算，外部实施预算为 <strong>{range(implementationLow, implementationHigh)} 万元</strong>。金蝶官网列出数据迁移、部署配置和培训等专项服务，实施单价按实际交付范围向厂商询价。软件套餐已包含的培训和实施按合同扣除。</Text>
-        <Row gap={13} wrap><Link href={sources.youzanService}>有赞交付服务说明</Link><Link href={sources.kingdeeServices}>金蝶官方专项服务说明</Link></Row>
+        <H2>自研投入</H2>
         <section aria-label="自研工资投入" style={panelStyle}>
           <Stack gap={8}>
             <Text weight="semibold">自研工资投入</Text>
@@ -246,6 +243,24 @@ export default function AiyaFiveEndSystemValue() {
         <Text size="small">分账标准手续费测算及报价模板 · 「收费项目及规则」第 2～13 行及「年手续费测算」第 3～11 行。</Text>
         <Text size="small">有赞连锁标准版解决方案 · 2024 年 1 月版，第 3、27、39、73、77、81 页，分别核对功能、资金归集及培训和上线服务说明。</Text>
       </Stack>
+
+      <section id="implementation-savings" className="stack implementation-savings" aria-labelledby="implementation-savings-title">
+        <h2 id="implementation-savings-title">实施费用节省价值测算</h2>
+        <Text>同等范围由自研团队交付且无需另付实施费时，预计可避免的一次性外购支出为 <strong className="implementation-figure">{range(implementationLow, implementationHigh)} 万元</strong>。按 <strong className="implementation-figure">{lowDays}～{highDays} 人天</strong>及预算假设 <strong className="implementation-figure">{implementationDayRate}</strong>估算。</Text>
+        <ul className="implementation-costs">
+          {implementation.map(item => (
+            <li key={item.title}>
+              <p className="implementation-work">
+                <span>{item.title}</span>
+                <strong>{range(item.low * price.implementationDayRateLow, item.high * price.implementationDayRateHigh)} 万元</strong>
+              </p>
+              <Text size="small" tone="secondary">{item.low}～{item.high} 人天 · {item.scope}</Text>
+            </li>
+          ))}
+        </ul>
+        <Text size="small" tone="secondary">该实施预算计入外购首年费用。实际净节省按同范围厂商正式报价，扣除报价中与套餐重复的服务费、实际外聘实施费和自研增量实施成本后核算。官方服务说明用于核对迁移、部署和培训等交付范围。</Text>
+        <Row gap={13} wrap><Link href={sources.youzanService}>有赞交付服务说明</Link><Link href={sources.kingdeeServices}>金蝶官方专项服务说明</Link></Row>
+      </section>
 
       <section className="stack annual-breakdown" aria-labelledby="annual-breakdown-title">
         <h2 id="annual-breakdown-title">五端年度价值测算</h2>
