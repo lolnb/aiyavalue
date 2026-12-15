@@ -40,15 +40,16 @@ export function Link({ children, href }: Content & { href: string }) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 
-export function Select({ value, onChange, options, style }: {
+export function Select({ value, onChange, options }: {
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
-  style?: CSSProperties;
 }) {
-  return <select value={value} onChange={event => onChange(event.target.value)} style={style}>
-    {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-  </select>;
+  return <span className="select-field">
+    <select value={value} onChange={event => onChange(event.target.value)}>
+      {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+    </select>
+  </span>;
 }
 
 export function Table({ headers, rows, columnAlign }: {

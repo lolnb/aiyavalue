@@ -103,25 +103,24 @@ export default function AiyaFiveEndSystemValue() {
 
   const stores = Number(storeScope);
   const storePlan = storePlans[storePlanKey];
-  const model = marketEstimate(stores, storePlan.annual, mallMode === "separate", hardwareMode === "replace");
+  const separateMall = mallMode === "separate";
+  const model = marketEstimate(stores, storePlan.annual, separateMall, hardwareMode === "replace");
   const developmentWages = payroll.development.people * payroll.development.monthlyWage * payroll.development.months;
   const monthlyOperationsWages = payroll.operations.people * payroll.operations.monthlyWage;
   const yearlyOperationsWages = monthlyOperationsWages * 12;
   const panelStyle = { border: `1px solid ${theme.stroke.secondary}`, borderRadius: 10, padding: 18 };
-  const labelStyle = { flex: "1 1 175px", display: "grid", gap: 5 };
-  const metricStyle = { fontSize: 24, color: theme.accent.primary };
   const estimateRows = [
-    [`有赞门店${storePlan.name}`, `${stores} 店 × ${storePlan.annual.toLocaleString("zh-CN")} 元／店／年，按单店公示价逐店外推`, `${wan(model.storeSoftware)} 万元／年`],
-    ["有赞微商城", mallMode === "separate" ? "独立品牌商城 × 1 套微商城专业版" : "沿用有赞门店套餐内的小程序与会员能力", mallMode === "separate" ? `${wan(model.mallSoftware)} 万元／年` : "已合并到门店套餐"],
-    ["总部连锁及加盟授权", "按集团正式报价核对覆盖范围、折扣，以及与单店套餐重叠的权益", "待确认集团报价"],
+    [`有赞门店${storePlan.name}套餐`, `${stores} 店 × ${storePlan.annual.toLocaleString("zh-CN")} 元／店／年。按单店标价外推，套餐涉及收银、商城和店长经营。`, `${wan(model.storeSoftware)} 万元／年`],
+    ["有赞微商城（独立网店）", separateMall ? "另开 1 套微商城专业版网店" : "采用有赞门店套餐内的小程序与会员权益", separateMall ? `${wan(model.mallSoftware)} 万元／年` : "沿用门店套餐"],
+    ["总部连锁及加盟授权", "按实际接入门店数、跨店会员与储值、门店履约、加盟结算及总部权限询价，核对与单店套餐重叠的权益。", "待确认集团报价"],
     ["银豹供应链门店端", "130 家订货门店 × 299 元／店／年", `${wan(model.ordering)} 万元／年`],
     ["银豹总部与单仓授权", "总部买断 3,999 元＋仓库模块买断 1,999 元＋仓库账号三年 3,599 元", `${wan(oneTimeSupply)} 万元首年支付`],
     ["外部实施预算", `${lowDays}～${highDays} 人天，按 2,500～3,500 元／人天`, `${range(implementationLow, implementationHigh)} 万元首年`],
     ["称重硬件", hardwareMode === "replace" ? `${stores} 套 ×（一体秤 1,699 元＋支付盒子 129 元）` : "复用现有设备，需验证秤、支付盒子及打印机兼容性", hardwareMode === "replace" ? `${wan(model.hardware)} 万元首年` : "复用情景"],
   ];
   const annualValueRows = [
-    ["会员商城", "小程序点单、自提、储值、礼品卡与营销。按一套有赞微商城专业版的独立年费参考。", `${wan(mallProfessional.annual)} 万元／年`, mallMode === "separate" ? "所选方案另购一套，计入年度授权。" : "小程序与会员能力随门店套餐计价。独立商城金额为对照价。"],
-    ["门店收银", `称重、扫码支付、核销、退款与盘点。${stores} 店 × 有赞门店${storePlan.name} ${storePlan.annual.toLocaleString("zh-CN")} 元／店／年。`, `${wan(model.storeSoftware)} 万元／年`, "门店套餐计一次，含部分会员商城与店长经营能力。称重外设与 POS 点位续费需确认。"],
+    ["会员商城", "统一小程序点单、门店自提与配送、会员储值、礼品卡和营销。连锁报价按接入门店和跨店经营权益询价。", "连锁商城授权待询价", separateMall ? `另购 1 套独立网店，计入 ${wan(model.mallSoftware)} 万元／年。连锁权益单独核价。` : "基础小程序和会员权益随门店套餐计价。连锁权益单独核价。"],
+    ["门店收银", "称重、扫码支付、核销、退款与盘点。收银单模块与 POS 点位续费按厂商正式报价核价。", "收银单模块待询价", `与商城、店长经营共用门店套餐。${stores} 店 × ${storePlan.annual.toLocaleString("zh-CN")} 元／店／年为套餐合计，计入 ${wan(model.storeSoftware)} 万元／年。`],
     ["店长助手", "手机接单、核销、结算和订货。可单独核价的订货功能按银豹供应链门店端 130 店 × 299 元／店／年。", `${wan(model.ordering)} 万元／年`, "订货授权计入年度费用。接单、核销与移动经营按门店套餐权益核对。"],
     ["运营管理后台", "总部商品、权限、营销、报表与财务。以已报价的银豹总部 BI 一套 4,999 元／年作为经营分析参照。", `${wan(price.headquartersBiAnnual)} 万元／年`, "BI 按是否增购计价。集团权限、加盟结算和云星瀚对接按合同核价。"],
     ["仓储发货", "手持扫码、线路发货、实发称重和封包。银豹基础仓库账号 3,599 元 ÷ 3 个授权年度。", `${wan(price.warehouseAccountThreeYears / 3)} 万元／年`, "年化金额用于价值对照，合同款在首年一次支付。线路规则、差异退款和接口联调列入实施范围。"],
@@ -134,42 +133,45 @@ export default function AiyaFiveEndSystemValue() {
         <Text size="small" tone="secondary">领导汇报用 · 门店规模取 2026 年 12 月 1 日项目统计 · 厂商报价与实施参考于 2026 年 12 月 15 日复核</Text>
       </Stack>
 
-      <section aria-label="外购首年总费用" style={{ ...panelStyle, background: theme.bg.elevated }}>
-        <Stack gap={15}>
-          <Row gap={24} wrap style={{ alignItems: "end" }}>
-            <Stack gap={3} style={{ flex: "1 1 235px" }}>
-              <H2>外购首年总费用</H2>
-              <div aria-live="polite"><Text weight="bold" style={metricStyle}>{range(model.firstLow, model.firstHigh)} 万元</Text></div>
-              <Text size="small" tone="secondary">按有赞门店{storePlan.name}、所选商城情景、银豹供应链和实施预算估算。总部连锁授权及待核交易费单列。</Text>
-            </Stack>
-            <Row gap={12} wrap style={{ flex: "2 1 320px" }}>
-              <label style={labelStyle}>
-                <Text as="span" weight="semibold">收银门店规模</Text>
-                <Select value={storeScope} onChange={setStoreScope} options={[{ value: "80", label: "约 80 家已部署门店" }, { value: "30", label: "约 30 家常用门店" }]} />
-              </label>
-              <label style={labelStyle}>
-                <Text as="span" weight="semibold">有赞门店版本</Text>
-                <Select value={storePlanKey} onChange={value => setStorePlanKey(value as StorePlanKey)} options={Object.entries(storePlans).map(([key, plan]) => ({ value: key, label: `${plan.name} · ${plan.annual.toLocaleString("zh-CN")} 元／年` }))} />
-              </label>
-              <label style={labelStyle}>
-                <Text as="span" weight="semibold">线上商城情景</Text>
-                <Select value={mallMode} onChange={setMallMode} options={[{ value: "included", label: "沿用门店套餐商城能力" }, { value: "separate", label: "另购一套微商城专业版" }]} />
-              </label>
-              <label style={labelStyle}>
-                <Text as="span" weight="semibold">硬件采购情景</Text>
-                <Select value={hardwareMode} onChange={setHardwareMode} options={[{ value: "reuse", label: "沿用现有硬件" }, { value: "replace", label: "收银门店全量换机" }]} />
-              </label>
-            </Row>
-          </Row>
-          <Divider />
-          <Text>年度经常性授权 <strong>{wan(model.annual)} 万元／年</strong></Text>
-          <Text size="small" tone="secondary">区间来自实施预算。仓库账号按报价一次性支付，实施及所选换机费用计入首年。集团采购折扣、收银点位续费、赠送服务、税率与按量费用按正式报价核定。</Text>
-        </Stack>
+      <section className="value-overview" aria-labelledby="annual-value-title">
+        <div className="value-overview-main">
+          <div className="annual-value">
+            <h2 id="annual-value-title">五端系统每年度总价值</h2>
+            <p className="annual-value-amount" aria-live="polite" aria-atomic="true">
+              <strong>{wan(model.annual)}</strong>{" "}<span>万元／年</span>
+            </p>
+            <Text size="small" tone="secondary">按所选情景下已核价的年度软件授权估算，共用套餐计一次。连锁专项授权待询价。</Text>
+          </div>
+          <div className="scenario-fields">
+            <label>
+              <Text as="span" weight="semibold">收银门店规模</Text>
+              <Select value={storeScope} onChange={setStoreScope} options={[{ value: "80", label: "约 80 家已部署门店" }, { value: "30", label: "约 30 家常用门店" }]} />
+            </label>
+            <label>
+              <Text as="span" weight="semibold">有赞门店版本</Text>
+              <Select value={storePlanKey} onChange={value => setStorePlanKey(value as StorePlanKey)} options={Object.entries(storePlans).map(([key, plan]) => ({ value: key, label: `${plan.name} · ¥${plan.annual.toLocaleString("zh-CN")}/年` }))} />
+            </label>
+            <label>
+              <Text as="span" weight="semibold">线上商城情景</Text>
+              <Select value={mallMode} onChange={setMallMode} options={[{ value: "included", label: "采用门店套餐内权益" }, { value: "separate", label: "另购独立微商城" }]} />
+            </label>
+            <label>
+              <Text as="span" weight="semibold">硬件采购情景</Text>
+              <Select value={hardwareMode} onChange={setHardwareMode} options={[{ value: "reuse", label: "沿用现有硬件" }, { value: "replace", label: "收银门店全量换机" }]} />
+            </label>
+          </div>
+        </div>
+        <div className="first-year-value">
+          <p className="first-year-amount" aria-live="polite" aria-atomic="true">
+            外购首年总费用 <strong>{range(model.firstLow, model.firstHigh)} 万元</strong>
+          </p>
+          <Text size="small" tone="secondary">首年费用含仓储一次性授权、实施及所选换机费用。总部连锁授权、按量交易费及其他合同条款按正式报价核定。</Text>
+        </div>
       </section>
 
       <Stack gap={9}>
         <H2>汇报摘要</H2>
-        <Text>爱鸭五端把顾客下单、称重收银、店长核销和总部经营，与门店订货、仓储实发、退款及云星瀚单据衔接。按 {stores} 家收银门店分别订购有赞门店{storePlan.name}，门店软件标价合计 <strong>{wan(model.storeSoftware)} 万元／年</strong>。如需独立线上品牌商城，另加一套微商城专业版，门店与商城软件合计 <strong>{wan(model.storeSoftware + mallProfessional.annual)} 万元／年</strong>。两种情景按所需功能择一；小程序、订单和会员权益按实际授权去重。</Text>
+        <Text>爱鸭五端把顾客下单、称重收银、店长核销和总部经营，与门店订货、仓储实发、退款及云星瀚单据衔接。以有赞门店{storePlan.name}的单店标价外推 {stores} 家收银门店，含收银、商城与店长经营权益的门店套餐合计 <strong>{wan(model.storeSoftware)} 万元／年</strong>。如另开一套微商城专业版网店，网店年费增加 <strong>{wan(mallProfessional.annual)} 万元</strong>。总部连锁商城按实际接入门店数及跨店功能询价。</Text>
         <Text>前期 6 人负责开发上线，现保留 3 人承担日常运维与迭代。自研价值还体现在对线路发货、实发重量差异、加盟结算及云星瀚单据规则的控制。这些差异需用同一批订单验收，并用实际成本核定净节省。发货板块二期迁移在项目复盘中标为已启动。</Text>
         <Row gap={13} wrap><Link href={sources.coverage}>项目门店规模</Link><Link href={sources.features}>五端功能清单</Link><Link href={sources.youzanStorePrice}>有赞门店官方价格</Link><Link href={sources.youzanMallPrice}>有赞微商城官方价格</Link></Row>
       </Stack>
@@ -183,7 +185,7 @@ export default function AiyaFiveEndSystemValue() {
         <Table headers={["版本", "官网单店年费", `${stores} 店年费`, "参考权益"]} rows={Object.values(storePlans).map(plan => [plan.name, `${plan.annual.toLocaleString("zh-CN")} 元`, `${wan(plan.annual * stores)} 万元`, plan.notes])} columnAlign={["left", "right", "right", "left"]} />
         <H2>有赞微商城官网版本对照</H2>
         <Table headers={["版本", "单套官网年费"]} rows={mallPlans.map(plan => [plan.name, `${plan.annual.toLocaleString("zh-CN")} 元`])} columnAlign={["left", "right"]} />
-        <Text size="small" tone="secondary">微商城面向线上商品、交易与会员营销。专业版覆盖小程序、会员储值、积分及人群运营；同城配送按需开通。统筹测算如需独立商城，只计一个总部商城账号。</Text>
+        <Text size="small" tone="secondary">微商城面向线上商品、交易与会员营销。专业版覆盖小程序、会员储值、积分及人群运营，同城配送按需开通。官网列出单个网店的版本年费。连锁场景应按接入门店数量以及跨店会员、履约和加盟结算等能力向厂商询价。</Text>
       </Stack>
 
       <Divider />
@@ -223,9 +225,10 @@ export default function AiyaFiveEndSystemValue() {
 
       <Stack gap={9}>
         <H2>五端年度价值测算</H2>
-        <Text>按各端可核价的替代功能估算年度采购价值。共用套餐按一份授权入账，另购模块和一次性付费按下表列示。</Text>
-        <Table headers={["爱鸭端口", "功能与报价依据", "年度价值参考", "当前情景计费口径"]} rows={annualValueRows} />
-        <Text>当前情景计入首屏的年度授权费合计 <strong>{wan(model.annual)} 万元／年</strong>。</Text>
+        <Text>有赞门店套餐覆盖收银、商城及部分店长经营能力，按 {stores} 家收银门店外推的 <strong>{wan(model.storeSoftware)} 万元／年</strong> 属于三端共用套餐。各端单独列出可核价的模块和待询价的范围。</Text>
+        <Text>有赞微商城专业版 <strong>{wan(mallProfessional.annual)} 万元／年</strong> 对应一套独立网店。爱鸭会员商城的连锁采购报价需覆盖实际接入门店、跨店会员及储值、门店履约和加盟结算。</Text>
+        <Table headers={["爱鸭端口", "功能与计费范围", "年度报价参考", "当前情景计费口径"]} rows={annualValueRows} />
+        <Text>当前情景下，已核价的年度授权去重后合计 <strong>{wan(model.annual)} 万元／年</strong>，对应首屏的五端系统每年度总价值。</Text>
         <Text size="small" tone="secondary">各端参考金额以已核价的功能范围为准。总部连锁、仓配定制和接口实施范围按实际合同核对。验收以两笔业务贯通五端，顾客订单核对支付、称重、核销和结算，工厂订货核对线路实发、差异退款和财务入账。</Text>
       </Stack>
     </Stack>
